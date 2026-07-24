@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payoo | Modern Mobile Financial Service</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-0 sm:p-4 text-slate-800">
+
+  <!-- Mobile Screen Container -->
+  <main class="w-full max-w-md bg-white min-h-screen sm:min-h-[840px] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed sm:absolute top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none w-[90%] max-w-sm">
+      <div id="toast-body" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700/50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Operation completed successfully.</span>
+      </div>
+    </div>
+
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <section id="login-view" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-slate-900 via-brand-700 to-indigo-900 text-white">
+      <div class="pt-8">
+        <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20 mb-6 shadow-inner">
+          <i class="fa-solid fa-wallet text-3xl text-indigo-300"></i>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight">Welcome to Payoo</h1>
+        <p class="text-indigo-200 text-sm mt-2">Fast, secure & effortless mobile payments.</p>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-xl border border-white/15 p-6 rounded-3xl shadow-2xl my-auto">
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1.5">Mobile Number</label>
+            <div class="relative">
+              <span class="absolute left-4 top-3.5 text-slate-400 text-sm font-semibold">+880</span>
+              <input id="login-phone" type="tel" maxlength="11" placeholder="1700000000" class="w-full pl-16 pr-4 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 font-medium transition" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1.5">4-Digit PIN</label>
+            <input id="login-pin" type="password" maxlength="4" placeholder="••••" class="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 font-medium tracking-widest text-lg transition" required />
+          </div>
+
+          <button type="submit" class="w-full py-4 bg-white text-indigo-950 font-bold rounded-2xl hover:bg-indigo-50 active:scale-[0.98] transition shadow-lg mt-2">
+            Log In <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+          </button>
+        </form>
+        <p class="text-xs text-center text-indigo-200/70 mt-4">Demo PIN: <span class="font-mono font-bold text-white">1234</span></p>
+      </div>
+
+      <div class="text-center pb-2 text-xs text-indigo-300/60">
+        Protected by Payoo Shield 256-bit Security
+      </div>
+    </section>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="dashboard-view" class="hidden flex-1 flex-col bg-slate-50">
+      
+      <!-- Top Header -->
+      <header class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-5 rounded-b-3xl shadow-lg relative">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 font-bold">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <p class="text-xs text-indigo-200/80">Account Holder</p>
+              <h2 id="user-phone-display" class="font-bold text-sm tracking-wide">01700000000</h2>
+            </div>
+          </div>
+          <button id="logout-btn" title="Logout" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-indigo-200 transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="mt-5 p-4 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10 flex items-center justify-between shadow-inner">
+          <div>
+            <p class="text-xs font-medium text-indigo-200">Available Balance</p>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span class="text-xs text-indigo-300">BDT</span>
+              <h3 id="current-balance" class="text-2xl font-extrabold tracking-tight">4,500.00</h3>
+            </div>
+          </div>
+          <button id="toggle-balance-btn" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold text-indigo-100 transition border border-white/10 flex items-center gap-1.5">
+            <i class="fa-solid fa-eye text-xs"></i> <span>Hide</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Action Buttons Grid -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Quick Actions</h4>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="action-card active" data-target="add-money">
+              <div class="icon-wrap bg-emerald-100 text-emerald-600"><i class="fa-solid fa-plus"></i></div>
+              <span>Add Money</span>
+            </button>
+            <button class="action-card" data-target="cash-out">
+              <div class="icon-wrap bg-rose-100 text-rose-600"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
+              <span>Cash Out</span>
+            </button>
+            <button class="action-card" data-target="transfer">
+              <div class="icon-wrap bg-blue-100 text-blue-600"><i class="fa-solid fa-paper-plane"></i></div>
+              <span>Transfer</span>
+            </button>
+            <button class="action-card" data-target="pay-bill">
+              <div class="icon-wrap bg-amber-100 text-amber-600"><i class="fa-solid fa-receipt"></i></div>
+              <span>Pay Bill</span>
+            </button>
+            <button class="action-card" data-target="get-bonus">
+              <div class="icon-wrap bg-purple-100 text-purple-600"><i class="fa-solid fa-gift"></i></div>
+              <span>Get Bonus</span>
+            </button>
+            <button class="action-card" data-target="history">
+              <div class="icon-wrap bg-slate-200 text-slate-700"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              <span>History</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Form Panels Container -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+          
+          <!-- Add Money Form -->
+          <div id="panel-add-money" class="form-panel">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-circle-plus text-emerald-500"></i> Add Money to Wallet
+            </h3>
+            <form id="form-add-money" class="space-y-3.5">
+              <div>
+                <label class="input-label">Select Bank / Method</label>
+                <select class="input-field" required>
+                  <option value="bKash">bKash Online</option>
+                  <option value="Brac Bank">BRAC Bank Ltd</option>
+                  <option value="Islami Bank">Islami Bank PLC</option>
+                  <option value="Visa Card">Visa / Mastercard</option>
+                </select>
+              </div>
+              <div>
+                <label class="input-label">Account Number</label>
+                <input type="tel" placeholder="01700000000" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Amount (BDT)</label>
+                <input type="number" min="10" placeholder="1000" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Account PIN</label>
+                <input type="password" maxlength="4" placeholder="••••" class="input-field" required />
+              </div>
+              <button type="submit" class="btn-primary bg-emerald-600 hover:bg-emerald-700 text-white">
+                Add Money Now
+              </button>
+            </form>
+          </div>
+
+          <!-- Cash Out Form -->
+          <div id="panel-cash-out" class="form-panel hidden">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-building-columns text-rose-500"></i> Cash Out via Agent
+            </h3>
+            <form id="form-cash-out" class="space-y-3.5">
+              <div>
+                <label class="input-label">Agent Phone Number</label>
+                <input type="tel" placeholder="01800000000" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Amount (BDT)</label>
+                <input type="number" min="50" placeholder="500" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Your PIN</label>
+                <input type="password" maxlength="4" placeholder="••••" class="input-field" required />
+              </div>
+              <button type="submit" class="btn-primary bg-rose-600 hover:bg-rose-700 text-white">
+                Withdraw Cash
+              </button>
+            </form>
+          </div>
+
+          <!-- Transfer Money Form -->
+          <div id="panel-transfer" class="form-panel hidden">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-blue-500"></i> Transfer Money
+            </h3>
+            <form id="form-transfer" class="space-y-3.5">
+              <div>
+                <label class="input-label">Recipient Number</label>
+                <input type="tel" placeholder="01900000000" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Amount (BDT)</label>
+                <input type="number" min="10" placeholder="300" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Your PIN</label>
+                <input type="password" maxlength="4" placeholder="••••" class="input-field" required />
+              </div>
+              <button type="submit" class="btn-primary bg-blue-600 hover:bg-blue-700 text-white">
+                Send Money
+              </button>
+            </form>
+          </div>
+
+          <!-- Pay Bill Form -->
+          <div id="panel-pay-bill" class="form-panel hidden">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-amber-500"></i> Pay Utility Bill
+            </h3>
+            <form id="form-pay-bill" class="space-y-3.5">
+              <div>
+                <label class="input-label">Biller Type</label>
+                <select class="input-field" required>
+                  <option value="Electricity (DESCO)">Electricity (DESCO)</option>
+                  <option value="Water (WASA)">Water (WASA)</option>
+                  <option value="Gas (Titas)">Gas (Titas)</option>
+                  <option value="Internet (Carnival)">Internet Broadband</option>
+                </select>
+              </div>
+              <div>
+                <label class="input-label">Biller Account / Consumer No.</label>
+                <input type="text" placeholder="1029384756" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Bill Amount (BDT)</label>
+                <input type="number" min="10" placeholder="1250" class="input-field" required />
+              </div>
+              <div>
+                <label class="input-label">Your PIN</label>
+                <input type="password" maxlength="4" placeholder="••••" class="input-field" required />
+              </div>
+              <button type="submit" class="btn-primary bg-amber-600 hover:bg-amber-700 text-white">
+                Pay Bill
+              </button>
+            </form>
+          </div>
+
+          <!-- Get Bonus Form -->
+          <div id="panel-get-bonus" class="form-panel hidden">
+            <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-gift text-purple-500"></i> Redeem Coupon / Bonus
+            </h3>
+            <form id="form-get-bonus" class="space-y-3.5">
+              <div>
+                <label class="input-label">Coupon Code</label>
+                <input type="text" id="coupon-code-input" placeholder="e.g. PAYOO500" class="input-field uppercase" required />
+              </div>
+              <p class="text-xs text-slate-500">Try using code: <strong class="text-purple-600">PAYOO50</strong> or <strong class="text-purple-600">BONUS100</strong></p>
+              <button type="submit" class="btn-primary bg-purple-600 hover:bg-purple-700 text-white">
+                Claim Bonus
+              </button>
+            </form>
+          </div>
+
+          <!-- Transaction History Panel -->
+          <div id="panel-history" class="form-panel hidden">
+            <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center justify-between">
+              <span class="flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-slate-600"></i> Recent Activity</span>
+              <span class="text-xs font-normal text-slate-400">Real-time</span>
+            </h3>
+            <div id="history-list" class="space-y-2.5 max-h-[280px] overflow-y-auto pr-1">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
